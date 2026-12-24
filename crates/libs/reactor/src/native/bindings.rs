@@ -6734,6 +6734,16 @@ impl IAutoSuggestBox {
             .ok()
         }
     }
+    pub(crate) fn QueryIcon(&self) -> windows_core::Result<IconElement> {
+        unsafe {
+            let mut result__ = core::mem::zeroed();
+            (windows_core::Interface::vtable(self).QueryIcon)(
+                windows_core::Interface::as_raw(self),
+                &mut result__,
+            )
+            .and_then(|| windows_core::imp::Type::from_abi(result__))
+        }
+    }
     pub(crate) fn SetQueryIcon<P0>(&self, value: P0) -> windows_core::Result<()>
     where
         P0: windows_core::Param<IconElement>,
@@ -6879,7 +6889,10 @@ pub struct IAutoSuggestBox_Vtbl {
     SetAutoMaximizeSuggestionArea: usize,
     TextBoxStyle: usize,
     SetTextBoxStyle: usize,
-    QueryIcon: usize,
+    pub QueryIcon: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        *mut *mut core::ffi::c_void,
+    ) -> windows_core::HRESULT,
     pub SetQueryIcon: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
