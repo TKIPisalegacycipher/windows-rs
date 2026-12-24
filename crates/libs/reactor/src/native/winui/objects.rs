@@ -851,7 +851,8 @@ impl WinUiAdapter {
     /// Keeps the clear button (the X) of AutoSuggestBox `object` shown while the box has a query
     /// icon and holds text. WinUI shows it only while the text field has the focus, so a search
     /// box whose query still applies offered no way to dismiss it without a click in it first. A
-    /// box without a query icon, a plain field, keeps WinUI's behavior.
+    /// box without a query icon, a plain field, keeps WinUI's behavior. WinUI also ignores a click
+    /// on the button without the focus, so a click clears the text here (`hook_clear_button`).
     ///
     /// Hooked once the templates have applied, as `keep_closed_suggestions_out_of_bounds` is, and
     /// then never again. The handlers hold the box weakly, and their revokers go with the object
@@ -859,15 +860,15 @@ impl WinUiAdapter {
     fn keep_clear_button_shown(&mut self, object: ObjectId) -> Result<(), WinUiError> {
         let element = self.ui_element(object)?;
         let weak = element.cast::<native::AutoSuggestBox>()?.downgrade()?;
-        let text_changed = Rc::new(RefCell::new(None));
+        let handlers = Rc::new(RefCell::new(None));
         let hook = Rc::new(move || {
             // Read and released before hooking: showing the button may raise this again.
-            let hooked = text_changed.borrow().is_some();
+            let hooked = handlers.borrow().is_some();
             if !hooked
                 && let Some(suggest_box) = weak.upgrade()
-                && let Some(handler) = hook_clear_button(&suggest_box)
+                && let Some(hooks) = hook_clear_button(&suggest_box)
             {
-                text_changed.replace(Some(handler));
+                handlers.replace(Some(hooks));
             }
         });
         let framework = element.cast::<native::IFrameworkElement>()?;
@@ -1171,11 +1172,26 @@ fn hook_suggestion_popup(
 
 /// Hooks AutoSuggestBox `suggest_box`'s text field (`keep_clear_button_shown`), once its template
 /// and the field's own have applied: whenever its text changes, by typing or from code, the clear
-/// button is shown or collapsed to match. None while either template is still to come.
-fn hook_clear_button(suggest_box: &native::AutoSuggestBox) -> Option<windows_core::EventRevoker> {
+/// button is shown or collapsed to match. A click on the button empties the field: WinUI's own
+/// handler does so only while the field has the focus, and then this one finds it empty already.
+/// None while either template is still to come.
+fn hook_clear_button(
+    suggest_box: &native::AutoSuggestBox,
+) -> Option<(windows_core::EventRevoker, windows_core::EventRevoker)> {
     let root = suggest_box.cast::<native::DependencyObject>().ok()?;
     let field = first_descendant(&root, &|child| child.cast::<native::ITextBox>().ok())?;
-    clear_button(&field)?;
+    let button = clear_button(&field)?.cast::<native::IButtonBase>().ok()?;
+    // Weakly: the field's template holds the button.
+    let weak_field = field.downgrade().ok()?;
+    let clicked = button
+        .Click(move |_, _| {
+            if let Some(field) = weak_field.upgrade()
+                && field.Text().is_ok_and(|text| !text.is_empty())
+            {
+                let _ = field.SetText("");
+            }
+        })
+        .ok()?;
     let weak = suggest_box.downgrade().ok()?;
     let changed = field
         .TextChanged(move |sender, _| {
@@ -1188,7 +1204,7 @@ fn hook_clear_button(suggest_box: &native::AutoSuggestBox) -> Option<windows_cor
         })
         .ok()?;
     show_clear_button(suggest_box, &field);
-    Some(changed)
+    Some((changed, clicked))
 }
 
 /// Shows the clear button in `field` while `suggest_box` has a query icon and `field` holds text.
