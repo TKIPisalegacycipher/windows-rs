@@ -1174,6 +1174,8 @@ fn hook_suggestion_popup(
 /// and the field's own have applied: whenever its text changes, by typing or from code, the clear
 /// button is shown or collapsed to match. A click on the button empties the field: WinUI's own
 /// handler does so only while the field has the focus, and then this one finds it empty already.
+/// WinUI takes the text cleared here as typed and opens the suggestion list if it still has rows,
+/// and without the focus nothing would close it again, so that change closes it.
 /// None while either template is still to come.
 fn hook_clear_button(
     suggest_box: &native::AutoSuggestBox,
@@ -1181,14 +1183,21 @@ fn hook_clear_button(
     let root = suggest_box.cast::<native::DependencyObject>().ok()?;
     let field = first_descendant(&root, &|child| child.cast::<native::ITextBox>().ok())?;
     let button = clear_button(&field)?.cast::<native::IButtonBase>().ok()?;
-    // Weakly: the field's template holds the button.
+    // Weakly: the box's template holds the field, and the field's the button.
     let weak_field = field.downgrade().ok()?;
+    let weak_box = suggest_box.downgrade().ok()?;
+    let emptied = Rc::new(Cell::new(false));
+    let emptying = Rc::clone(&emptied);
     let clicked = button
         .Click(move |_, _| {
             if let Some(field) = weak_field.upgrade()
+                && weak_box.upgrade().is_some_and(|suggest_box| suggest_box.QueryIcon().is_ok())
                 && field.Text().is_ok_and(|text| !text.is_empty())
             {
-                let _ = field.SetText("");
+                emptying.set(true);
+                if field.SetText("").is_err() {
+                    emptying.set(false);
+                }
             }
         })
         .ok()?;
@@ -1199,6 +1208,9 @@ fn hook_clear_button(
             if let Some(field) = sender.as_ref().and_then(|sender| sender.cast::<native::ITextBox>().ok())
                 && let Some(suggest_box) = weak.upgrade()
             {
+                if emptied.take() {
+                    let _ = suggest_box.SetIsSuggestionListOpen(false);
+                }
                 show_clear_button(&suggest_box, &field);
             }
         })
