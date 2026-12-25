@@ -2,7 +2,7 @@
 
 Every commit on `okojo-flow-layout` on top of upstream `ffe56ded6`, grouped by what it is for,
 followed by a map from the original 58-commit stack.
-Commits 1-45 are the rebuilt stack (`okojo-rebased`, `47c5b855d`); 46-97 were added on top of it
+Commits 1-45 are the rebuilt stack (`okojo-rebased`, `47c5b855d`); 46-98 were added on top of it
 since. Read [readme.md](readme.md) first for the background.
 
 ## How to read the tables
@@ -136,6 +136,7 @@ Each of these exposes a WinUI member Reactor does not. None is in #5087.
 | 95 | `4d1242af` | `Button::padding(Thickness)` and `Button::corner_radius(CornerRadius)`: `Control.Padding` and `Control.CornerRadius` on a `Button` through the generator (`schema.toml` + `bindings.txt`: `IControl::{put_Padding, put_CornerRadius}`, `IControlStatics::{get_PaddingProperty, get_CornerRadiusProperty}`), declared after `Style` so the local value is over the style's setter; undeclared, each is cleared (`ClearValue`) back to the style's | none | New | A `ButtonPadding` or `ControlCornerRadius` resource override doesn't reach the Subtle style's setters, so a button's padding and corners could not change. Okojo's ribbon split buttons (Delete, Done, Snooze) join their action and chevron halves into one pill: square inner corners, the chevron 8 px after the label and centred in its half (Okojo#3370). Evidence: unit (`tests/declarations.rs`, `a_button_records_its_padding_and_corner_radius`, `a_button_rejects_a_negative_padding`; 447 passed, 0 failed); app (Okojo GUI runs on PR #3370) |
 | 96 | `fbea4345` | `ToggleButton::{padding, corner_radius}`, `ComboBox::corner_radius`, `AutoSuggestBox::corner_radius` through `schema.toml` (`IControl::{put_Padding, put_CornerRadius}`), plus `MenuItem::Submenu::enabled` / `MenuItem::disabled_submenu` (`IControl::SetIsEnabled` on `MenuFlyoutSubItem` in `winui` & `transient_menu`) | none | New | Okojo chrome polish pass 2: renders sleek pill search filter chips on `ToggleButton` without dropping UIA `TogglePattern`, joins `Search.Scope` (`ComboBox`) and `Search.Box` (`AutoSuggestBox`) with square inner corners, and preserves `>` submenu chevrons on disabled ribbon overflow commands (`MenuItem::disabled_submenu`). Evidence: unit (`tests/declarations.rs`, `toggle_button_records_padding_and_corner_radius`, `toggle_button_rejects_a_negative_padding`, `search_controls_record_corner_radius`, `menu_item_submenu_records_enabled_state`; 451 passed, 0 failed) |
 | 97 | `9ad2bfa3` | An AutoSuggestBox with a query icon keeps its clear button (the X) shown while it holds text, with or without the focus: hooked on `Loaded` or `SizeChanged` as 92 is, the text field's `TextChanged` sets the `DeleteButton` template part's own `Visibility`, which WinUI's focus state only animates over, and the part's `Click` empties the field, which WinUI's own handler does only with the focus; binds `IAutoSuggestBox::get_QueryIcon` (`abfbfb5c`, and `a8df9399`, which closes the suggestion list that click would open: review fixes on the same branch) | none | New | WinUI shows the button only while the field has the focus, so a search still in force could not be dismissed without a click in the box first. A box without a query icon keeps WinUI's behavior. Evidence: app (Okojo GUI `search-clear-button`) |
+| 98 | `760bb897` | `TextBox::font_size(f64)`, `TextBox::font_weight(FontWeight)` and `TextBox::padding(Thickness)`: `Control.FontSize`, `Control.FontWeight` and `Control.Padding` on `TextBox` through the generator (`schema.toml` + `bindings.txt`: `IControl::{put_FontSize, put_FontWeight}`, `IControlStatics::{get_FontSizeProperty, get_FontWeightProperty}`; `put_Padding`/`get_PaddingProperty` already bound); undeclared, each is cleared (`ClearValue`) back to the style's | none | New | Lets Okojo elevate the compose pane's Subject field to 16 px SemiBold with refined padding while keeping native `TextBox` behavior (Okojo#5337). Evidence: unit (`tests/declarations.rs`, `text_box_sets_and_clears_font_size_font_weight_and_padding`, `text_box_rejects_zero_font_size`, `text_box_rejects_nan_font_size`, `text_box_rejects_negative_padding`; 455 passed, 0 failed, 17 ignored) |
 
 ## 5. Input fixes
 
@@ -313,12 +314,12 @@ drag commit likewise rest on live behaviour.
 Seven were dropped (3, 14, 16, 23, 24, 33, 41), ten were merged into a neighbour (37, 38, 39, 40,
 42, 44, 45, 46, 47, 50) and four commits are new (1 to 4). The seven dropped commits are not lost:
 they remain reachable from the tag `archive/okojo-fast-list` (the branch itself is retired).
-Commits 46-97 came after the rebuild and have no original.
+Commits 46-98 came after the rebuild and have no original.
 
 ## Public API impact
 
 Comparing `public-api.txt` at upstream `ffe56ded6` and at `47c5b855d`: the stack adds public items
-and changes a few. Commits 46-77, 83, 84, 86, 88, 89, 90, 93, 94, 95 and 96 add items (`FlowLayout`, `ItemsRepeater::layout`,
+and changes a few. Commits 46-77, 83, 84, 86, 88, 89, 90, 93, 94, 95, 96 and 98 add items (`FlowLayout`, `ItemsRepeater::layout`,
 `ListView::resource_overrides`, the `ElementRef<ListView>`, `ElementRef<Border>` and `WebView2`
 requests, `Menu::on_opening`, `register_resource_fonts`, `register_text_block_font`,
 `Border::use_system_focus_visuals`, `Border::focus_visual_margin`, `automation_accessibility_view`,
@@ -326,7 +327,7 @@ requests, `Menu::on_opening`, `register_resource_fonts`, `register_text_block_fo
 `NavigationViewItem::on_got_focus`, `on_lost_focus` and `element_ref`, `Menu::on_closed`,
 `Button::on_double_tapped`, `RichText::on_link_click`, `RichTextBlock::foreground`,
 `ElementRef<ListView>::request_focus_key`, `ElementRef<ListView>::request_selected_keys_into_view`,
-`TextBlock::font_family`, `ElementRef<WebView2>::request_accelerator_keys`, `TextBlock::text_highlighters`, `TextHighlighter`, `TextRange`, `AutoSuggestBox::is_suggestion_list_open`, `ContentDialog::resource_overrides`, `ResourceValue::Double` and its `From<f64>`, `PathIcon::foreground`, `TeachingTipCloseReason`, `TeachingTip::action_button_style`, `Button::{padding, corner_radius}`, `ToggleButton::{padding, corner_radius}`, `ComboBox::corner_radius`, `AutoSuggestBox::corner_radius`, `MenuItem::{Submenu::enabled, disabled_submenu}`), 78-82, 87, 91 and 97 change behaviour (above, no public item), and 85 removes the one 57 added
+`TextBlock::font_family`, `ElementRef<WebView2>::request_accelerator_keys`, `TextBlock::text_highlighters`, `TextHighlighter`, `TextRange`, `AutoSuggestBox::is_suggestion_list_open`, `ContentDialog::resource_overrides`, `ResourceValue::Double` and its `From<f64>`, `PathIcon::foreground`, `TeachingTipCloseReason`, `TeachingTip::action_button_style`, `Button::{padding, corner_radius}`, `ToggleButton::{padding, corner_radius}`, `ComboBox::corner_radius`, `AutoSuggestBox::corner_radius`, `MenuItem::{Submenu::enabled, disabled_submenu}`, `TextBox::{font_size, font_weight, padding}`), 78-82, 87, 91 and 97 change behaviour (above, no public item), and 85 removes the one 57 added
 (`Border::handles_plain_presses`); none changes an existing item, except that 90 adds a variant to an enum and 94 changes `TeachingTip::on_closed`'s callback payload (the table below). `register_resource_fonts` is
 missing from `public-api.txt`, which commit 60 did not update. These are source-breaking for code
 that names them:
