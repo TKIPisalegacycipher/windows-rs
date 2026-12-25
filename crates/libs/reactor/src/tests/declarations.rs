@@ -2142,3 +2142,74 @@ fn menu_item_submenu_records_enabled_state() {
         MenuItem::Submenu { enabled: false, .. }
     ));
 }
+
+#[test]
+fn text_box_sets_and_clears_font_size_font_weight_and_padding() {
+    let mut runtime = Runtime::new(RecordingAdapter::default());
+    let padding = Thickness::new(10.0, 6.0, 10.0, 6.0);
+    let initial = runtime
+        .update(
+            TextBox::new()
+                .font_size(16.0)
+                .font_weight(FontWeight::SEMI_BOLD)
+                .padding(padding),
+        )
+        .unwrap();
+    let text_box = runtime.graph().root().unwrap();
+    let expected = [
+        Property {
+            id: PropertyId::FontSize,
+            value: PropertyValue::F64(16.0),
+        },
+        Property {
+            id: PropertyId::FontWeight,
+            value: PropertyValue::FontWeight(FontWeight::SEMI_BOLD),
+        },
+        Property {
+            id: PropertyId::Padding,
+            value: PropertyValue::Thickness(padding),
+        },
+    ];
+    let properties = runtime.graph().properties(text_box).unwrap();
+    for property in &expected {
+        assert!(properties.contains(property));
+    }
+    assert!(initial.iter().any(|mutation| matches!(
+        mutation,
+        Mutation::SetProperties { object, set, clear }
+            if *object == text_box
+                && clear.is_empty()
+                && expected.iter().all(|property| set.contains(property))
+    )));
+
+    let cleared = runtime.update(TextBox::new()).unwrap();
+    assert!(cleared.iter().any(|mutation| matches!(
+        mutation,
+        Mutation::SetProperties { object, set, clear }
+            if *object == text_box
+                && set.is_empty()
+                && clear.as_ref() == [
+                    PropertyId::FontSize,
+                    PropertyId::FontWeight,
+                    PropertyId::Padding,
+                ]
+    )));
+}
+
+#[test]
+#[should_panic(expected = "TextBox.FontSize requires finite_positive")]
+fn text_box_rejects_zero_font_size() {
+    let _ = TextBox::new().font_size(0.0);
+}
+
+#[test]
+#[should_panic(expected = "TextBox.FontSize requires finite_positive")]
+fn text_box_rejects_nan_font_size() {
+    let _ = TextBox::new().font_size(f64::NAN);
+}
+
+#[test]
+#[should_panic(expected = "TextBox.Padding requires finite_non_negative")]
+fn text_box_rejects_negative_padding() {
+    let _ = TextBox::new().padding(Thickness::new(-1.0, 0.0, 0.0, 0.0));
+}

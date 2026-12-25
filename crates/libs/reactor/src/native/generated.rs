@@ -3668,6 +3668,75 @@ impl GeneratedHandle {
                             .map_err(Into::into)
                     }),
             ),
+            (ObjectType::TextBox, PropertyId::FontSize, None) => Some(
+                element
+                    .cast::<native::IDependencyObject>()
+                    .map_err(Into::into)
+                    .and_then(|object| {
+                        native::Control::FontSizeProperty()
+                            .map_err(Into::into)
+                            .and_then(|property| object.ClearValue(&property).map_err(Into::into))
+                    }),
+            ),
+            (ObjectType::TextBox, PropertyId::FontSize, Some(PropertyValue::F64(value))) => Some(
+                element
+                    .cast::<native::IControl>()
+                    .map_err(Into::into)
+                    .and_then(|object| object.SetFontSize(*value).map_err(Into::into)),
+            ),
+            (ObjectType::TextBox, PropertyId::FontWeight, None) => Some(
+                element
+                    .cast::<native::IDependencyObject>()
+                    .map_err(Into::into)
+                    .and_then(|object| {
+                        native::Control::FontWeightProperty()
+                            .map_err(Into::into)
+                            .and_then(|property| object.ClearValue(&property).map_err(Into::into))
+                    }),
+            ),
+            (
+                ObjectType::TextBox,
+                PropertyId::FontWeight,
+                Some(PropertyValue::FontWeight(value)),
+            ) => Some(
+                element
+                    .cast::<native::IControl>()
+                    .map_err(Into::into)
+                    .and_then(|object| {
+                        object
+                            .SetFontWeight(native::FontWeight {
+                                weight: value.value(),
+                            })
+                            .map_err(Into::into)
+                    }),
+            ),
+            (ObjectType::TextBox, PropertyId::Padding, None) => Some(
+                element
+                    .cast::<native::IDependencyObject>()
+                    .map_err(Into::into)
+                    .and_then(|object| {
+                        native::Control::PaddingProperty()
+                            .map_err(Into::into)
+                            .and_then(|property| object.ClearValue(&property).map_err(Into::into))
+                    }),
+            ),
+            (ObjectType::TextBox, PropertyId::Padding, Some(PropertyValue::Thickness(value))) => {
+                Some(
+                    element
+                        .cast::<native::IControl>()
+                        .map_err(Into::into)
+                        .and_then(|object| {
+                            object
+                                .SetPadding(native::Thickness {
+                                    left: value.left,
+                                    top: value.top,
+                                    right: value.right,
+                                    bottom: value.bottom,
+                                })
+                                .map_err(Into::into)
+                        }),
+                )
+            }
             (ObjectType::TreeView, PropertyId::SelectionMode, None) => Some(
                 element
                     .cast::<native::IDependencyObject>()

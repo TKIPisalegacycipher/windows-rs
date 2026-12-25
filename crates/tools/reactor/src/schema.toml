@@ -241,6 +241,18 @@ adapter = "theme_brush"
 name = "BorderThickness"
 validation = "finite_non_negative"
 
+[[objects.properties]]
+name = "FontSize"
+validation = "finite_positive"
+
+[[objects.properties]]
+name = "FontWeight"
+value = "FontWeight"
+
+[[objects.properties]]
+name = "Padding"
+validation = "finite_non_negative"
+
 [[objects.relations]]
 name = "Header"
 

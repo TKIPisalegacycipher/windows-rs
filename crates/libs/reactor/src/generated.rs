@@ -1368,6 +1368,18 @@ pub fn property_contract(kind: ObjectType, id: PropertyId) -> Option<PropertyCon
             id,
             value: ValueType::Thickness,
         }),
+        (ObjectType::TextBox, PropertyId::FontSize) => Some(PropertyContract {
+            id,
+            value: ValueType::F64,
+        }),
+        (ObjectType::TextBox, PropertyId::FontWeight) => Some(PropertyContract {
+            id,
+            value: ValueType::FontWeight,
+        }),
+        (ObjectType::TextBox, PropertyId::Padding) => Some(PropertyContract {
+            id,
+            value: ValueType::Thickness,
+        }),
         (ObjectType::Button, PropertyId::Background) => Some(PropertyContract {
             id,
             value: ValueType::Brush,
@@ -2691,7 +2703,10 @@ pub(crate) fn property_order(kind: ObjectType, id: PropertyId) -> usize {
         (ObjectType::TextBox, PropertyId::Background) => 37,
         (ObjectType::TextBox, PropertyId::BorderBrush) => 38,
         (ObjectType::TextBox, PropertyId::BorderThickness) => 39,
-        (ObjectType::TextBox, PropertyId::IsEnabled) => 40,
+        (ObjectType::TextBox, PropertyId::FontSize) => 40,
+        (ObjectType::TextBox, PropertyId::FontWeight) => 41,
+        (ObjectType::TextBox, PropertyId::Padding) => 42,
+        (ObjectType::TextBox, PropertyId::IsEnabled) => 43,
         (ObjectType::Button, PropertyId::Background) => 31,
         (ObjectType::Button, PropertyId::IsEnabled) => 32,
         (ObjectType::Button, PropertyId::HorizontalContentAlignment) => 33,

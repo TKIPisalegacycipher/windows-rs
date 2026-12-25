@@ -2251,6 +2251,34 @@ impl TextBox {
         );
         self
     }
+    pub fn font_size(mut self, font_size: f64) -> Self {
+        assert!(
+            font_size.is_finite() && font_size > 0.0,
+            "TextBox.FontSize requires finite_positive"
+        );
+        self.0 = self
+            .0
+            .property(PropertyId::FontSize, PropertyValue::F64(font_size));
+        self
+    }
+    pub fn font_weight(mut self, font_weight: FontWeight) -> Self {
+        self.0 = self.0.property(
+            PropertyId::FontWeight,
+            PropertyValue::FontWeight(font_weight),
+        );
+        self
+    }
+    pub fn padding(mut self, padding: impl Into<Thickness>) -> Self {
+        let padding = padding.into();
+        assert!(
+            padding.is_finite_non_negative(),
+            "TextBox.Padding requires finite_non_negative"
+        );
+        self.0 = self
+            .0
+            .property(PropertyId::Padding, PropertyValue::Thickness(padding));
+        self
+    }
     enabled_methods!();
     focus_methods!(TextBox);
     visual_methods!();
