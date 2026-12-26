@@ -2717,6 +2717,16 @@ impl Border {
         );
         self
     }
+    pub fn on_pointer_wheel_changed(
+        mut self,
+        callback: RoutedCallback<PointerWheelEventInfo>,
+    ) -> Self {
+        self.0 = self.0.event(
+            EventId::PointerWheelChanged,
+            EventValue::PointerWheelEventInfo(callback),
+        );
+        self
+    }
     pub fn on_pointer_capture_lost(mut self, callback: impl IntoUnitCallback) -> Self {
         self.0 = self.0.event(
             EventId::PointerCaptureLost,

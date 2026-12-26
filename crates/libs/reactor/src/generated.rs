@@ -344,6 +344,7 @@ pub enum EventId {
     PointerMoved,
     PointerPressed,
     PointerReleased,
+    PointerWheelChanged,
     PreviewKeyDown,
     QuerySubmitted,
     SelectedDateChanged,
@@ -422,6 +423,7 @@ pub enum ValueType {
     OptionalF64,
     OptionalTimeSpan,
     PointerEventInfo,
+    PointerWheelEventInfo,
     ResourceOverrides,
     RichText,
     Selection,
@@ -642,6 +644,10 @@ pub fn event_contracts(kind: ObjectType) -> &'static [EventContract] {
             EventContract {
                 id: EventId::PointerReleased,
                 value: ValueType::PointerEventInfo,
+            },
+            EventContract {
+                id: EventId::PointerWheelChanged,
+                value: ValueType::PointerWheelEventInfo,
             },
             EventContract {
                 id: EventId::PointerCaptureLost,

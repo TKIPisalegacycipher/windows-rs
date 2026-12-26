@@ -339,6 +339,7 @@ enum EventAdapter {
     ItemTag,
     Key,
     Pointer,
+    PointerWheel,
     StringList,
 }
 
@@ -353,6 +354,7 @@ impl EventAdapter {
             Self::ItemTag => "String",
             Self::Key => "KeyEventInfo",
             Self::Pointer => "PointerEventInfo",
+            Self::PointerWheel => "PointerWheelEventInfo",
             Self::StringList => "StringList",
         }
     }
@@ -1232,6 +1234,10 @@ fn generate_native(schema: &Schema, metadata: &tool_reactor_metadata::MetadataRe
                             "let {property}_{field} = Rc::clone(&{owner}{property});\n"
                         ));
                     }
+                } else if event.value == "PointerWheelEventInfo" {
+                    code.push_str(&format!(
+                        "let source_{field} = value.cast::<native::UIElement>()?;\n"
+                    ));
                 } else if event.value == "FocusEventInfo" {
                     code.push_str(&format!(
                         "let source_{field} = value.cast::<native::UIElement>()?;\n\
@@ -1573,6 +1579,19 @@ fn generate_native(schema: &Schema, metadata: &tool_reactor_metadata::MetadataRe
                              if let Err(error) = args.SetHandled(handled) { \
                              report_error(error); }\n",
                         );
+                        None
+                    }
+                    "PointerWheelEventInfo" => {
+                        code.push_str(&format!(
+                            "let args = args.unwrap();\n\
+                             let value = match WinUiAdapter::pointer_wheel_event_info(\
+                             &source_{field}, args) {{ Ok(value) => value, \
+                             Err(error) => {{ report_error(error.into()); return; }} }};\n\
+                             let handled = event_for_callback.borrow().callback.as_ref()\
+                             .is_some_and(|callback| callback.call(value));\n\
+                             if let Err(error) = args.SetHandled(handled) {{ \
+                             report_error(error); }}\n",
+                        ));
                         None
                     }
                     "CharacterEventInfo" => {
@@ -3062,6 +3081,7 @@ fn generate(schema: &Schema, metadata: &tool_reactor_metadata::MetadataResolver)
              OptionalF64,\n\
              OptionalTimeSpan,\n\
              PointerEventInfo,\n\
+             PointerWheelEventInfo,\n\
              ResourceOverrides,\n\
              RichText,\n\
              Selection,\n\
@@ -3909,6 +3929,15 @@ fn generate_declarations(
                         event.name
                     ));
                 }
+                "PointerWheelEventInfo" => {
+                    output.push_str(&format!(
+                        "pub fn on_{method}(mut self, callback: \
+                         RoutedCallback<PointerWheelEventInfo>) -> Self {{ self.0 = \
+                         self.0.event(EventId::{}, EventValue::PointerWheelEventInfo(callback)); \
+                         self }}\n",
+                        event.name
+                    ));
+                }
                 "Unit" => {
                     output.push_str(&format!(
                         "pub fn on_{method}(mut self, callback: impl IntoUnitCallback) -> Self {{ \
@@ -4186,6 +4215,7 @@ fn generate_live_coverage(schema: &Schema) -> String {
                 match event.value.as_str() {
                     "CharacterEventInfo" => "RoutedCallback::new(|_| false)",
                     "KeyEventInfo" => "RoutedCallback::new(|_| false)",
+                    "PointerWheelEventInfo" => "RoutedCallback::new(|_| false)",
                     value => unreachable!("unsupported routed live coverage event {value}"),
                 }
                 .to_string()

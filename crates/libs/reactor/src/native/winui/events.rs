@@ -591,6 +591,27 @@ impl WinUiAdapter {
         Ok((info, release_capture.then_some(pointer)))
     }
 
+    fn pointer_wheel_event_info(
+        element: &native::UIElement,
+        args: &native::PointerRoutedEventArgs,
+    ) -> Result<PointerWheelEventInfo, WinUiError> {
+        let local = args.GetCurrentPoint(element)?;
+        let position = local.Position()?;
+        let window_position = args
+            .GetCurrentPoint(None::<&native::UIElement>)?
+            .Position()?;
+        let properties = local.Properties()?;
+        Ok(PointerWheelEventInfo {
+            x: f64::from(position.x),
+            y: f64::from(position.y),
+            window_x: f64::from(window_position.x),
+            window_y: f64::from(window_position.y),
+            delta: properties.MouseWheelDelta()?,
+            is_horizontal: properties.IsHorizontalMouseWheel()?,
+            modifiers: Self::input_modifiers_from_virtual_keys(args.KeyModifiers()?),
+        })
+    }
+
     /// Queues `PointerReleased` before releasing the capture. `ReleasePointerCapture` raises
     /// `PointerCaptureLost` synchronously, so the other order would end a drag as a cancel.
     fn release_then_uncapture(

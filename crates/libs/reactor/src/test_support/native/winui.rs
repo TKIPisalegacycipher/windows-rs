@@ -1424,6 +1424,23 @@ impl WinUiAdapter {
             .is_some_and(|callback| callback.call(value)))
     }
 
+    pub fn simulate_pointer_wheel_event(
+        &self,
+        object: ObjectId,
+        value: PointerWheelEventInfo,
+    ) -> Result<bool, WinUiError> {
+        let Some(Handle::Generated(GeneratedHandle::Border(border))) = self.handles.get(&object)
+        else {
+            return Err(WinUiError::InvalidObject(object));
+        };
+        Ok(border
+            .pointer_wheel_changed
+            .borrow()
+            .callback
+            .as_ref()
+            .is_some_and(|callback| callback.call(value)))
+    }
+
     pub fn simulate_focus_event(
         &self,
         object: ObjectId,
