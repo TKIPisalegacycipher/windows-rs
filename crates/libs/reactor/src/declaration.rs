@@ -2058,6 +2058,24 @@ pub struct PointerEventInfo {
     pub timestamp_us: u64,
 }
 
+/// A turn of the mouse wheel, or a precision touchpad's scroll or pinch, over an element.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PointerWheelEventInfo {
+    pub x: f64,
+    pub y: f64,
+    pub window_x: f64,
+    pub window_y: f64,
+    /// How far the wheel turned (`PointerPointProperties.MouseWheelDelta`): 120 is one notch,
+    /// positive away from the user, or to the right for a horizontal wheel. A precision touchpad
+    /// or a high-resolution wheel sends many events of less than a notch.
+    pub delta: i32,
+    /// Whether it is the horizontal wheel (a tilt, or a sideways touchpad scroll).
+    pub is_horizontal: bool,
+    /// A touchpad pinch arrives with `CONTROL`.
+    pub modifiers: InputModifiers,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum EventValue {
     Bool(Callback<bool>),
@@ -2075,6 +2093,7 @@ pub enum EventValue {
     OptionalTimeSpan(Callback<Option<TimeSpan>>),
     NavigationViewDisplayMode(Callback<NavigationViewDisplayMode>),
     PointerEventInfo(Callback<PointerEventInfo>),
+    PointerWheelEventInfo(RoutedCallback<PointerWheelEventInfo>),
     KeyEventInfo(RoutedCallback<KeyEventInfo>),
     Key(Callback<Key>),
     Keys(Callback<Vec<Key>>),
@@ -2104,6 +2123,8 @@ pub enum EventPayload {
     NavigationViewDisplayMode(NavigationViewDisplayMode),
     TeachingTipCloseReason(TeachingTipCloseReason),
     PointerEventInfo(PointerEventInfo),
+    #[cfg(any(test, feature = "test"))]
+    PointerWheelEventInfo(PointerWheelEventInfo),
     #[cfg(any(test, feature = "test"))]
     KeyEventInfo(KeyEventInfo),
     Key(Key),

@@ -229,6 +229,8 @@ struct GeneratedBorder {
     _pointer_exited: Option<GeneratedRevoker>,
     pointer_released: Rc<RefCell<NativePointerEventInfoEvent>>,
     _pointer_released: Option<GeneratedRevoker>,
+    pointer_wheel_changed: Rc<RefCell<NativePointerWheelEventInfoEvent>>,
+    _pointer_wheel_changed: Option<GeneratedRevoker>,
     pointer_capture_lost: Rc<RefCell<NativeUnitEvent>>,
     _pointer_capture_lost: Option<GeneratedRevoker>,
     pointer_canceled: Rc<RefCell<NativeUnitEvent>>,
@@ -810,6 +812,9 @@ impl GeneratedHandle {
                 let pointer_released =
                     Rc::new(RefCell::new(NativePointerEventInfoEvent::default()));
                 let _pointer_released = None;
+                let pointer_wheel_changed =
+                    Rc::new(RefCell::new(NativePointerWheelEventInfoEvent::default()));
+                let _pointer_wheel_changed = None;
                 let pointer_capture_lost = Rc::new(RefCell::new(NativeUnitEvent::default()));
                 let _pointer_capture_lost = None;
                 let pointer_canceled = Rc::new(RefCell::new(NativeUnitEvent::default()));
@@ -848,6 +853,8 @@ impl GeneratedHandle {
                     _pointer_exited,
                     pointer_released,
                     _pointer_released,
+                    pointer_wheel_changed,
+                    _pointer_wheel_changed,
                     pointer_capture_lost,
                     _pointer_capture_lost,
                     pointer_canceled,
@@ -9381,6 +9388,11 @@ impl GeneratedHandle {
                     native_event.revision = native_event.revision.wrapping_add(1);
                     native_event.callback = None;
                 }
+                if clear.contains(&EventId::PointerWheelChanged) {
+                    let mut native_event = object.pointer_wheel_changed.borrow_mut();
+                    native_event.revision = native_event.revision.wrapping_add(1);
+                    native_event.callback = None;
+                }
                 if clear.contains(&EventId::PointerCaptureLost) {
                     let mut native_event = object.pointer_capture_lost.borrow_mut();
                     native_event.revision = native_event.revision.wrapping_add(1);
@@ -9477,6 +9489,17 @@ impl GeneratedHandle {
                                 native_event.callback = Some(callback.clone());
                             }
                             object.subscribe_pointer_released(object_id, context)?;
+                        }
+                        (
+                            EventId::PointerWheelChanged,
+                            EventValue::PointerWheelEventInfo(callback),
+                        ) => {
+                            {
+                                let mut native_event = object.pointer_wheel_changed.borrow_mut();
+                                native_event.revision = native_event.revision.wrapping_add(1);
+                                native_event.callback = Some(callback.clone());
+                            }
+                            object.subscribe_pointer_wheel_changed(object_id, context)?;
                         }
                         (EventId::PointerCaptureLost, EventValue::Unit(callback)) => {
                             {
@@ -10984,6 +11007,13 @@ impl GeneratedHandle {
                     .flatten()
                     .map(EventValue::PointerEventInfo)
             }
+            (Self::Border(object), EventId::PointerWheelChanged) => {
+                let event = object.pointer_wheel_changed.borrow();
+                (event.revision == revision)
+                    .then(|| event.callback.clone())
+                    .flatten()
+                    .map(EventValue::PointerWheelEventInfo)
+            }
             (Self::Border(object), EventId::PointerCaptureLost) => {
                 let event = object.pointer_capture_lost.borrow();
                 (event.revision == revision)
@@ -11786,6 +11816,43 @@ impl GeneratedBorder {
                 }
             })?;
         self._pointer_released = Some(GeneratedRevoker::Event(revoker));
+        Ok(())
+    }
+    fn subscribe_pointer_wheel_changed(
+        &mut self,
+        _object: ObjectId,
+        _context: EventContext,
+    ) -> Result<(), WinUiError> {
+        if self._pointer_wheel_changed.is_some() {
+            return Ok(());
+        }
+        let value = &self.value;
+        let event_for_callback = Rc::clone(&self.pointer_wheel_changed);
+        let source_pointer_wheel_changed = value.cast::<native::UIElement>()?;
+        let revoker = value
+            .cast::<native::IUIElement>()?
+            .PointerWheelChanged(move |_, args| {
+                let args = args.unwrap();
+                let value = match WinUiAdapter::pointer_wheel_event_info(
+                    &source_pointer_wheel_changed,
+                    args,
+                ) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        report_error(error.into());
+                        return;
+                    }
+                };
+                let handled = event_for_callback
+                    .borrow()
+                    .callback
+                    .as_ref()
+                    .is_some_and(|callback| callback.call(value));
+                if let Err(error) = args.SetHandled(handled) {
+                    report_error(error);
+                }
+            })?;
+        self._pointer_wheel_changed = Some(GeneratedRevoker::Event(revoker));
         Ok(())
     }
     fn subscribe_pointer_capture_lost(

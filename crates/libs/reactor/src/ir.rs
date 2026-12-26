@@ -269,6 +269,10 @@ fn validate_object(
                     EventValue::NavigationViewDisplayMode(_)
                 )
                 | (ValueType::PointerEventInfo, EventValue::PointerEventInfo(_))
+                | (
+                    ValueType::PointerWheelEventInfo,
+                    EventValue::PointerWheelEventInfo(_)
+                )
                 | (ValueType::KeyEventInfo, EventValue::KeyEventInfo(_))
                 | (ValueType::Keys, EventValue::Keys(_))
                 | (ValueType::Selection, EventValue::Selection(_))

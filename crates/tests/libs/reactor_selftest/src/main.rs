@@ -1056,6 +1056,9 @@ impl reactor::Component for Fixture {
                         character_values.borrow_mut().push(value);
                         true
                     }))
+                    .on_pointer_wheel_changed(reactor::RoutedCallback::new(
+                        |value: reactor::PointerWheelEventInfo| value.delta == 120,
+                    ))
                     .on_got_focus(move |value| got_focus_values.borrow_mut().push(value))
                     .on_lost_focus(move |value| lost_focus_values.borrow_mut().push(value))
                     .drop_policy(drop_policy.clone())
@@ -1117,6 +1120,21 @@ impl reactor::Component for Fixture {
             !pointer_runtime
                 .adapter()
                 .simulate_key_event(pointer_border, reactor::EventId::KeyUp, key_value)
+                .unwrap()
+        );
+        let mut wheel_value = reactor::PointerWheelEventInfo::default();
+        wheel_value.delta = 120;
+        assert!(
+            pointer_runtime
+                .adapter()
+                .simulate_pointer_wheel_event(pointer_border, wheel_value)
+                .unwrap()
+        );
+        wheel_value.delta = -120;
+        assert!(
+            !pointer_runtime
+                .adapter()
+                .simulate_pointer_wheel_event(pointer_border, wheel_value)
                 .unwrap()
         );
         let character_value = reactor::CharacterEventInfo {

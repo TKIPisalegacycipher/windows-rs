@@ -497,6 +497,13 @@ impl EventDispatch {
             (EventValue::KeyEventInfo(callback), EventPayload::KeyEventInfo(value)) => {
                 callback.call(value);
             }
+            #[cfg(any(test, feature = "test"))]
+            (
+                EventValue::PointerWheelEventInfo(callback),
+                EventPayload::PointerWheelEventInfo(value),
+            ) => {
+                callback.call(value);
+            }
             (EventValue::Key(callback), EventPayload::Key(value)) => callback.call(value),
             (EventValue::Keys(callback), EventPayload::Keys(value)) => callback.call(value),
             (EventValue::SelectionIndex(callback), EventPayload::SelectionIndex(value)) => {
@@ -1035,6 +1042,11 @@ impl RetainedGraph {
                 ValueType::KeyEventInfo,
                 EventValue::KeyEventInfo(_),
                 EventPayload::KeyEventInfo(_),
+            )
+            | (
+                ValueType::PointerWheelEventInfo,
+                EventValue::PointerWheelEventInfo(_),
+                EventPayload::PointerWheelEventInfo(_),
             ) => true,
             (ValueType::Bool, EventValue::Bool(_), EventPayload::Bool(_))
             | (ValueType::Color, EventValue::Color(_), EventPayload::Color(_))

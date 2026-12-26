@@ -114,6 +114,7 @@ type NativeOptionalF64Event = NativeValueEvent<Option<f64>>;
 type NativeOptionalTimeSpanEvent = NativeValueEvent<Option<TimeSpan>>;
 type NativeNavigationViewDisplayModeEvent = NativeValueEvent<NavigationViewDisplayMode>;
 type NativePointerEventInfoEvent = NativeValueEvent<PointerEventInfo>;
+type NativePointerWheelEventInfoEvent = NativeRoutedValueEvent<PointerWheelEventInfo>;
 type NativeKeysEvent = NativeValueEvent<Vec<Key>>;
 type NativeKeyEventInfoEvent = NativeRoutedValueEvent<KeyEventInfo>;
 type NativeSelectionEvent = NativeValueEvent<Option<Rc<str>>>;

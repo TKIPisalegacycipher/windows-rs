@@ -155,6 +155,45 @@ fn routed_keyboard_payloads_preserve_the_handled_result() {
 }
 
 #[test]
+fn pointer_wheel_payload_preserves_the_handled_result() {
+    let wheel = PointerWheelEventInfo {
+        x: 12.5,
+        y: 24.5,
+        window_x: 112.5,
+        window_y: 224.5,
+        delta: -120,
+        is_horizontal: false,
+        modifiers: InputModifiers::CONTROL,
+    };
+    let received = Rc::new(RefCell::new(Vec::new()));
+    let values = Rc::clone(&received);
+    let callback = RoutedCallback::new(move |value: PointerWheelEventInfo| {
+        values.borrow_mut().push(value);
+        !value.is_horizontal
+    });
+    let sideways = PointerWheelEventInfo {
+        is_horizontal: true,
+        ..wheel
+    };
+    assert!(callback.call(wheel));
+    assert!(!callback.call(sideways));
+
+    let mut runtime = Runtime::new(RecordingAdapter::default());
+    runtime
+        .update(Border::new().on_pointer_wheel_changed(callback.clone()))
+        .unwrap();
+    let border = runtime.graph().root().unwrap();
+    runtime.adapter_mut().queue_event(EventDispatch::new(
+        border,
+        EventId::PointerWheelChanged,
+        EventValue::PointerWheelEventInfo(callback),
+        EventPayload::PointerWheelEventInfo(wheel),
+    ));
+    assert_eq!(runtime.dispatch_native_events().unwrap(), 1);
+    assert_eq!(*received.borrow(), [wheel, sideways, wheel]);
+}
+
+#[test]
 fn focus_payloads_round_trip_through_recording_protocol() {
     let values = Rc::new(RefCell::new(Vec::new()));
     let callback = {
