@@ -869,6 +869,8 @@ pub struct RichTextRun {
     pub text: String,
     pub is_bold: bool,
     pub is_italic: bool,
+    /// The run's own font family (or comma-separated list of them), instead of its text's.
+    pub font_family: Option<String>,
 }
 
 impl RichTextRun {
@@ -877,6 +879,13 @@ impl RichTextRun {
             text: text.into(),
             ..Self::default()
         }
+    }
+
+    /// Draws the run in `family`, a font family or a comma-separated list of them, instead of
+    /// its text's.
+    pub fn font_family(mut self, family: impl Into<String>) -> Self {
+        self.font_family = Some(family.into());
+        self
     }
 }
 

@@ -347,7 +347,7 @@ Microsoft::UI::Xaml::Documents::Inline::{}
 Microsoft::UI::Xaml::Documents::IParagraph::get_Inlines
 Microsoft::UI::Xaml::Documents::IRun::put_Text
 Microsoft::UI::Xaml::Documents::ISpan::get_Inlines
-Microsoft::UI::Xaml::Documents::ITextElement::{put_FontStyle, put_FontWeight}
+Microsoft::UI::Xaml::Documents::ITextElement::{put_FontFamily, put_FontStyle, put_FontWeight}
 Microsoft::UI::Xaml::Documents::ITextHighlighter::{get_Ranges, put_Background, put_Foreground}
 Microsoft::UI::Xaml::Documents::ITextPointer::GetCharacterRect
 Microsoft::UI::Xaml::Documents::LineBreak::CreateInstance

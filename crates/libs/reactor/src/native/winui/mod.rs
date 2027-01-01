@@ -2051,6 +2051,10 @@ fn build_rich_text_blocks(
                 run.cast::<native::ITextElement>()?
                     .SetFontStyle(native::FontStyle::Italic)?;
             }
+            if let Some(family) = &value.font_family {
+                run.cast::<native::ITextElement>()?
+                    .SetFontFamily(&native::FontFamily::CreateInstanceWithName(family)?)?;
+            }
             let run: native::Inline = run.cast()?;
             inlines.Append(&run)?;
             Ok(())
