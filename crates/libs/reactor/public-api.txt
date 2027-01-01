@@ -3573,10 +3573,12 @@ pub struct windows_reactor::RichTextParagraph
 impl windows_reactor::RichTextParagraph
 pub fn windows_reactor::RichTextParagraph::new(impl core::iter::traits::collect::IntoIterator<Item = windows_reactor::RichTextInline>) -> Self
 pub struct windows_reactor::RichTextRun
+pub windows_reactor::RichTextRun::font_family: core::option::Option<alloc::string::String>
 pub windows_reactor::RichTextRun::is_bold: bool
 pub windows_reactor::RichTextRun::is_italic: bool
 pub windows_reactor::RichTextRun::text: alloc::string::String
 impl windows_reactor::RichTextRun
+pub fn windows_reactor::RichTextRun::font_family(self, impl core::convert::Into<alloc::string::String>) -> Self
 pub fn windows_reactor::RichTextRun::plain(impl core::convert::Into<alloc::string::String>) -> Self
 pub struct windows_reactor::RoutedCallback<T>(_)
 impl<T> windows_reactor::RoutedCallback<T>

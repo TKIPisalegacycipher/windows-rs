@@ -1201,6 +1201,7 @@ fn final_value_parity_contracts_are_typed() {
     let rich_text = RichText::new([
         RichTextParagraph::new([
             RichTextInline::Run(RichTextRun::plain("First")),
+            RichTextInline::Run(RichTextRun::plain("!").font_family("Segoe UI Emoji")),
             RichTextInline::LineBreak,
         ]),
         RichTextParagraph::new([RichTextInline::Hyperlink(RichTextHyperlink {
@@ -1208,6 +1209,12 @@ fn final_value_parity_contracts_are_typed() {
             uri: "https://example.com".into(),
         })]),
     ]);
+    assert_eq!(RichTextRun::plain("First").font_family, None);
+    assert_ne!(
+        RichTextRun::plain("!"),
+        RichTextRun::plain("!").font_family("Segoe UI Emoji"),
+        "a changed font is a changed text"
+    );
     let mut rich = Runtime::new(RecordingAdapter::default());
     rich.update(RichTextBlock::new().paragraphs(rich_text.clone()))
         .unwrap();
